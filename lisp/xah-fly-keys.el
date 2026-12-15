@@ -3120,7 +3120,7 @@ Version 2022-10-31"
        (". q" . symbol-overlay-remove-all)
        (". <DEL>" . symbol-overlay-remove-all)
        (". w" . swiper-isearch-thing-at-point)
-       (". r" . symbol-overlay-rename)
+       (". r" . symbol-overlay-query-replace)
        (". s" . mzy/git-grep-at-point)
        (". g" . unhighlight-regexp)
        (". c" . highlight-lines-matching-regexp)

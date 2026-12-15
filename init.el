@@ -16,19 +16,33 @@
                          ("melpa" . "http://mirrors.tuna.tsinghua.edu.cn/elpa/melpa/")))
 ;; (setq package-archives '(("gnu" . "http://elpa.emacs-china.org/gnu/")
                          ;; ("melpa" . "http://elpa.emacs-china.org/melpa/")))
-
 (package-initialize)
 (unless (package-installed-p 'use-package)
   (package-refresh-contents)
   (package-install 'use-package))
-
 (use-package exec-path-from-shell
   :ensure t
   :config
   (when (memq window-system '(mac ns x))
     (exec-path-from-shell-initialize)))
 
-
+(setq package-enable-at-startup nil)
+(setq straight-vc-git-default-clone-depth 1)
+(defvar bootstrap-version)
+(let ((bootstrap-file
+       (expand-file-name
+        "straight/repos/straight.el/bootstrap.el"
+        (or (bound-and-true-p straight-base-dir)
+            user-emacs-directory)))
+      (bootstrap-version 7))
+  (unless (file-exists-p bootstrap-file)
+    (with-current-buffer
+        (url-retrieve-synchronously
+         "https://raw.githubusercontent.com/radian-software/straight.el/develop/install.el"
+         'silent 'inhibit-cookies)
+      (goto-char (point-max))
+      (eval-print-last-sexp)))
+  (load bootstrap-file nil 'nomessage))
 
 
 ;; (add-to-list 'load-path "~/.emacs.d/site-lisp/emacs-application-framework/")
@@ -287,6 +301,31 @@
 (set-language-environment 'UTF-8)
 (set-locale-environment "UTF-8")
 
+(use-package org-remark-global-tracking
+  ;; It is recommended that `org-remark-global-tracking-mode' be
+  ;; enabled when Emacs initializes. You can set it in
+  ;; `after-init-hook'.
+  :hook after-init
+  :config
+  ;; Selectively keep or comment out the following if you want to use
+  ;; extensions for Info-mode, EWW, and NOV.el (EPUB) respectively.
+  (use-package org-remark-info :after info :config (org-remark-info-mode +1))
+  (use-package org-remark-eww  :after eww  :config (org-remark-eww-mode +1))
+  (use-package org-remark-nov  :after nov  :config (org-remark-nov-mode +1)))
+
+(use-package org-remark
+  :bind (;; :bind keyword also implicitly defers org-remark itself.
+         ;; Keybindings before :map is set for global-map. Adjust the keybinds
+         ;; as you see fit.
+         ("C-c n m" . org-remark-mark)
+         ("C-c n l" . org-remark-mark-line)
+         :map org-remark-mode-map
+         ("C-c n o" . org-remark-open)
+         ("C-c n ]" . org-remark-view-next)
+         ("C-c n [" . org-remark-view-prev)
+         ("C-c n r" . org-remark-remove)
+         ("C-c n d" . org-remark-delete)))
+
 ;; set theme
 ;; (use-package material-theme
 ;;   :ensure t
@@ -297,7 +336,6 @@
 
 (use-package zenburn-theme
   :ensure t)
-;; (load-theme 'zenburn t)
 
 (use-package anti-zenburn-theme
   :ensure
@@ -364,6 +402,21 @@
 (setq org-superstar-cycle-headline-bullets nil)
 ;; Hide away leading stars on terminal.
 (setq org-superstar-leading-fallback ?\s)
+
+
+;; (use-package org-roam-ui
+;;   :straight
+;;     (:host github :repo "org-roam/org-roam-ui" :branch "main" :files ("*.el" "out"))
+;;     :after org-roam
+;; ;;         normally we'd recommend hooking orui after org-roam, but since org-roam does not have
+;; ;;         a hookable mode anymore, you're advised to pick something yourself
+;; ;;         if you don't care about startup time, use
+;; ;;  :hook (after-init . org-roam-ui-mode)
+;;     :config
+;;     (setq org-roam-ui-sync-theme t
+;;           org-roam-ui-follow t
+;;           org-roam-ui-update-on-save t
+;;           org-roam-ui-open-on-start t))
 
 
 (use-package eslint-fix
@@ -801,7 +854,7 @@ If no region is selected, operate on current line only."
 
 (define-key xah-fly-command-map (kbd "e <DEL>") 'thing-cut-word)
 (define-key xah-fly-command-map (kbd "e w") 'mzy/edit-at-point-word)
-(define-key xah-fly-command-map (kbd "e r") 'symbol-overlay-query-replace)
+(define-key xah-fly-command-map (kbd "e r") 'symbol-overlay-rename)
 
 (define-key xah-fly-command-map (kbd "' - -") 'mzy/insert-underline-on-both-sides)
 (define-key xah-fly-command-map (kbd "' w w") 'mzy/copy-window-in-another-buffer)
@@ -811,19 +864,10 @@ If no region is selected, operate on current line only."
 (define-key xah-fly-command-map (kbd "e s l") 'eslint-fix)
 (define-key xah-fly-command-map (kbd "e s w") 'youdao-dictionary-search-at-point-tooltip)
 
-(defun mzy/xah-fly-ej-key ()
-  (interactive)
-  (when (and buffer-file-name (string= (file-name-extension buffer-file-name) "vue") (derived-mode-p 'web-mode))
-    (define-key xah-fly-command-map (kbd "e j d") 'mzy/jump-to-data)
-    (define-key xah-fly-command-map (kbd "e j s") 'mzy/jump-to-style)
-    (define-key xah-fly-command-map (kbd "e j m") 'mzy/jump-to-methods)
-    (define-key xah-fly-command-map (kbd "e j j") 'mzy/jump-to-script-tag)))
-
-(add-hook 'web-mode-hook #'mzy/xah-fly-ej-key)
 
 (define-key xah-fly-command-map (kbd "e 8") 'mzy/copy-at-point-for-js)
 (define-key xah-fly-command-map (kbd "e y") 'helm-show-kill-ring)
-(define-key xah-fly-command-map (kbd "e TAB") 'switch-to-previous-buffer)
+;; (define-key xah-fly-command-map (kbd "e TAB") 'switch-to-previous-buffer)
 (define-key xah-fly-command-map (kbd "e o v") 'org-download-clipboard)
 
 ;; vundo

@@ -84,6 +84,7 @@ end tell
   (if (file-exists-p "~/.emacs.d/init.el")
       (find-file "~/.emacs.d/init.el")
     (find-file "~/AppData/Roaming/.emacs.d/init.el")))
+(define-key xah-fly-command-map (kbd "e o d") 'open-emacs-dotfile)
 
 (defun mzy/insert-something-on-both-sides ()
   "insert something to both sides of your selected region"
@@ -115,8 +116,6 @@ end tell
 (setq escape-timer nil)
 (setq first-key "n")
 (setq second-key "h")
-;; (setq first-key "k")
-;; (setq second-key "j")
 (defun mzy/escape ()
   (interactive)
   (setq escape-key-sequence (list first-key))
@@ -178,12 +177,6 @@ end tell
   (xah-forward-right-bracket)
   (indent-new-comment-line)
   (xah-fly-insert-mode-activate))
-
-;; (defun remember-init ()
-;;   "Remember current position and setup."
-;;   (interactive)
-;;   (point-to-register 8)
-;;   )
 
 (defun remember-init ()
   "Remember current position and setup."
@@ -344,45 +337,11 @@ end tell
     (split-window-right))
 
 
-;; ************ vue *******
-(defun mzy/jump-to-script-tag ()
-  (interactive)
-  (if (search-forward "<scrip" nil t)
-      (search-backward "<scrip" nil t)
-    (search-backward "<scrip" nil t)
-    )
-  )
-
-(defun mzy/jump-to-data ()
-  (interactive)
-  (if (search-forward "data() {" nil t)
-      (search-backward "data() {" nil t)
-    (search-backward "data() {" nil t)
-    )
-  )
-
-(defun mzy/jump-to-style ()
-  (interactive)
-  (if (search-forward "<style" nil t)
-      (search-backward "<style" nil t)
-    (search-backward "<style" nil t)
-    )
-  )
-(defun mzy/jump-to-methods ()
-  (interactive)
-  (if (search-forward "methods:" nil t)
-      (search-backward "methods:" nil t)
-    (search-backward "methods:" nil t)
-    )
-  )
-
-(defun mzy/switch-to-previous-buffer ()
-  "Switch to the previously selected buffer."
-  (interactive)
-  (switch-to-buffer (other-buffer (current-buffer) 1)))
-
-;; ************ vue *******
-
+;; 使用tab - bar 后用不到了
+;; (defun mzy/switch-to-previous-buffer ()
+;;   "Switch to the previously selected buffer."
+;;   (interactive)
+;;   (switch-to-buffer (other-buffer (current-buffer) 1)))
 
 
 (defun get-char-at-position (position)
@@ -410,9 +369,5 @@ end tell
     (if (= (get-char-at-position word-right) 46)
         (forward-word)
       ))
-
-
-
-
 
 (provide 'mzy-fuss)
